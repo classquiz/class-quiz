@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ВИКТОРИНА | САМЫЙ КРУТОЙ КЛАСС</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-image: url('background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: 'Inter', 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            padding: 40px 20px;
+            color: #ffffff;
+            position: relative;
+        }
+        
+        /* Только фон: ч/б + затемнение 50% */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: grayscale(100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            border-left: 4px solid #ffffff;
+            padding-left: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #333;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ccc;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+        .tab-btn.active {
+            color: #ffffff;
+        }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #ffffff;
+        }
+        .tab-btn:hover {
+            color: #ffffff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 2px;
+            background: #1a1a1a;
+            border: 1px solid #1a1a1a;
+            margin-bottom: 40px;
+        }
+
+        .student-card {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.15s;
+            border: none;
+            position: relative;
+        }
+
+        .student-card:hover {
+            background: rgba(10, 10, 10, 0.9);
+        }
+
+        .student-card.selected {
+            background: #1a1a1a;
+            outline: 1px solid #ffffff;
+            z-index: 1;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 16px;
+            display: block;
+        }
+        
+        .avatar-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: rgba(150, 150, 150, 0.5);
+            letter-spacing: 4px;
+            z-index: 0;
+            font-family: monospace;
+        }
+        
+        .avatar {
+            position: relative;
+            z-index: 1;
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+            background: #111;
+            filter: grayscale(100%);
+            transition: 0.2s;
+        }
+
+        .student-card:hover .avatar {
+            filter: grayscale(0%);
+        }
+
+        .student-card.selected .avatar {
+            filter: grayscale(0%);
+            outline: 1px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .student-name {
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .student-name.rainbow {
+            background: linear-gradient(90deg, #ff4d4d, #ffb84d, #ffff66, #66ff66, #66ffff, #4d4dff, #cc66ff);
+            background-size: 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+            animation: rainbowMove 2s linear infinite;
+        }
+        
+        @keyframes rainbowMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        .student-name.bold {
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .student-name.mono {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .primary-btn {
+            background: none;
+            border: 1px solid #ffffff;
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            padding: 16px 32px;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            display: block;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: #333;
+        }
+
+        .quiz-area, .result-area {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .quiz-avatar {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            margin: 0 auto 24px;
+            display: block;
+            filter: grayscale(100%);
+            border: none;
+        }
+
+        .question-card {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            padding: 20px;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: #aaa;
+        }
+
+        .options {
+            display: flex;
+            gap: 0;
+            flex-wrap: wrap;
+        }
+
+        .options label {
+            flex: 1;
+            background: #000;
+            border: 1px solid #1a1a1a;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .options label:hover {
+            background: #111;
+            border-color: #fff;
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        input[type="radio"]:checked + span {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .options label span {
+            display: block;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .secondary-btn {
+            background: none;
+            border: 1px solid #333;
+            color: #aaa;
+            padding: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            flex: 1;
+            transition: 0.15s;
+        }
+
+        .secondary-btn:hover {
+            border-color: #fff;
+            color: #fff;
+        }
+
+        .result-percent {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .big-percent {
+            font-size: 5rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+
+        .result-message {
+            margin-top: 16px;
+            color: #aaa;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #000;
+            border: 1px solid #1a1a1a;
+        }
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 16px;
+            text-align: center;
+            border-bottom: 1px solid #1a1a1a;
+        }
+        .leaderboard-table th {
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .reset-leaderboard {
+            display: inline-block;
+            background: none;
+            border: 1px solid #333;
+            padding: 8px 24px;
+            margin-top: 24px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .reset-leaderboard:hover {
+            border-color: #fff;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-top: 1px solid #555;
+            padding-top: 24px;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 20px; }
+            h1 { font-size: 2rem; }
+            .students-grid { grid-template-columns: repeat(2, 1fr); }
+            .options label { font-size: 0.7rem; padding: 8px; }
+            .big-percent { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>КЛАССНАЯ ВИКТОРИНА</h1>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="quiz">ТЕСТ</button>
+        <button class="tab-btn" data-tab="leader">ЛИДЕРЫ</button>
+    </div>
+
+    <div id="quiz" class="tab-content active">
+        <div id="studentsScreen">
+            <div class="students-grid" id="studentsGrid"></div>
+            <button class="primary-btn" id="startQuizBtn" disabled>ПРОЙТИ ТЕСТ</button>
+        </div>
+        <div id="quizScreen" class="hide">
+            <div class="quiz-area">
+                <img class="quiz-avatar" id="quizAvatar" src="">
+                <h2 id="quizStudentName" style="text-align:center; font-size:1.5rem; letter-spacing:-1px;"></h2>
+                <div id="questionsContainer"></div>
+                <div class="action-buttons">
+                    <button class="secondary-btn" id="backToListBtn">НАЗАД</button>
+                    <button class="primary-btn" id="submitQuizBtn" style="margin:0;">РЕЗУЛЬТАТ</button>
+                </div>
+            </div>
+        </div>
+        <div id="resultScreen" class="hide">
+            <div class="result-area">
+                <img class="quiz-avatar" id="resultAvatar" src="">
+                <div class="result-percent">
+                    <div class="big-percent" id="percentValue">0%</div>
+                    <div class="result-message" id="resultMessage"></div>
+                </div>
+                <div class="action-buttons">
+                    <button class="secondary-btn" id="resetToStudents">ДРУГОЙ</button>
+                    <button class="primary-btn" id="restartQuizBtn" style="margin:0;">ЗАНОВО</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="leader" class="tab-content">
+        <h3 style="margin-bottom:20px; font-weight:400; letter-spacing:-0.5px;">РЕЙТИНГ СИМПАТИЙ</h3>
+        <table class="leaderboard-table" id="leaderTable">
+            <thead><tr><th>УЧЕНИК</th><th>СРЕДНИЙ %</th><th>ТЕСТОВ</th></tr></thead>
+            <tbody id="leaderTbody"></tbody>
+        </table>
+        <div style="text-align:center;"><span class="reset-leaderboard" id="resetLeaderBtn">СБРОСИТЬ ТАБЛИЦУ</span></div>
+    </div>
+    <footer>САМЫЙ КРУТОЙ КЛАСС</footer>
+</div>
+
+<script>
+    const students = [
+        { id: 0, name: "ВЛАДОС", photo: "vlad.jpg", style: "rainbow", hasBackText: true },
+        { id: 1, name: "БОГДАН", photo: "bogdan.jpg", style: "bold", hasBackText: false },
+        { id: 2, name: "ДАНИЭЛЬЧИК", photo: "daniel.jpg", style: "mono", hasBackText: false },
+        { id: 3, name: "ЭМИЛЬ", photo: "emil.jpg", style: "normal", hasBackText: false }
+    ];
+
+    const questions = [
+        "ПРИЯТНО ОБЩАТЬСЯ?",
+        "ПОМОГАЕТ БЕЗ НАПОМИНАНИЙ?",
+        "ЧУВСТВО ЮМОРА?",
+        "МОЖНО ПОЛОЖИТЬСЯ?",
+        "СИДЕТЬ ЗА ОДНОЙ ПАРТОЙ?"
+    ];
+
+    let selectedStudent = null;
+    let currentAnswers = [null, null, null, null, null];
+
+    function playSound() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 880;
+            gain.gain.value = 0.08;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.15);
+            osc.stop(ctx.currentTime + 0.15);
+            setTimeout(() => ctx.close(), 200);
+        } catch(e) {}
+    }
+
+    let leaderboard = [];
+    function loadLeaderboard() {
+        const stored = localStorage.getItem('quiz_leaderboard');
+        leaderboard = stored ? JSON.parse(stored) : [];
+        renderLeaderboard();
+    }
+    function saveLeaderboard() { localStorage.setItem('quiz_leaderboard', JSON.stringify(leaderboard)); renderLeaderboard(); }
+    function addResult(student, percent) {
+        leaderboard.push({ studentId: student.id, studentName: student.name, percent: percent, date: Date.now() });
+        saveLeaderboard();
+    }
+    function getAvg(studentId) {
+        const entries = leaderboard.filter(l => l.studentId === studentId);
+        if (!entries.length) return null;
+        return Math.round(entries.reduce((a,b) => a + b.percent, 0) / entries.length);
+    }
+    function renderLeaderboard() {
+        const tbody = document.getElementById('leaderTbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        students.forEach(s => {
+            const avg = getAvg(s.id);
+            const count = leaderboard.filter(l => l.studentId === s.id).length;
+            const row = tbody.insertRow();
+            let nameHtml = s.name;
+            if (s.style === 'rainbow') nameHtml = `<span style="background:linear-gradient(90deg,#ff4d4d,#ffb84d,#ffff66,#66ff66,#66ffff,#4d4dff,#cc66ff); background-size:400%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:rainbowMove 2s linear infinite;">${s.name}</span>`;
+            if (s.style === 'bold') nameHtml = `<span style="font-weight:800; letter-spacing:2px;">${s.name}</span>`;
+            if (s.style === 'mono') nameHtml = `<span style="font-family:'Courier New'; font-size:0.8rem;">${s.name}</span>`;
+            row.insertCell(0).innerHTML = nameHtml;
+            row.insertCell(1).innerHTML = avg !== null ? `<b style="color:#fff;">${avg}%</b>` : '—';
+            row.insertCell(2).innerText = count;
+        });
+    }
+
+    function renderStudentsGrid() {
+        const grid = document.getElementById('studentsGrid');
+        grid.innerHTML = '';
+        students.forEach(student => {
+            const card = document.createElement('div');
+            card.className = 'student-card';
+            if (selectedStudent && selectedStudent.id === student.id) card.classList.add('selected');
+
+            const avatarContainer = document.createElement('div');
+            avatarContainer.className = 'avatar-container';
+            
+            if (student.hasBackText) {
+                const backText = document.createElement('div');
+                backText.className = 'avatar-back';
+                backText.innerHTML = 'ГО  МО';
+                avatarContainer.appendChild(backText);
+            }
+            
+            const img = document.createElement('img');
+            img.className = 'avatar';
+            img.src = student.photo;
+            img.onerror = () => { img.src = 'https://placehold.co/200x200/111/fff?text=' + student.name.charAt(0); };
+            avatarContainer.appendChild(img);
+            
+            const nameSpan = document.createElement('div');
+            nameSpan.className = 'student-name';
+            if (student.style === 'rainbow') nameSpan.classList.add('rainbow');
+            if (student.style === 'bold') nameSpan.classList.add('bold');
+            if (student.style === 'mono') nameSpan.classList.add('mono');
+            nameSpan.innerText = student.name;
+            
+            card.appendChild(avatarContainer);
+            card.appendChild(nameSpan);
+            
+            card.onclick = () => {
+                playSound();
+                selectedStudent = student;
+                renderStudentsGrid();
+                document.getElementById('startQuizBtn').disabled = false;
+            };
+            grid.appendChild(card);
+        });
+    }
+
+    function buildQuestionsUI() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+        questions.forEach((q, idx) => {
+            const div = document.createElement('div');
+            div.className = 'question-card';
+            div.innerHTML = `
+                <div class="question-text">${idx+1}. ${q}</div>
+                <div class="options">
+                    <label><input type="radio" name="q${idx}" value="yes"><span>ДА</span></label>
+                    <label><input type="radio" name="q${idx}" value="neutral"><span>НЕ ЗНАЮ</span></label>
+                    <label><input type="radio" name="q${idx}" value="no"><span>НЕТ</span></label>
+                </div>
+            `;
+            const radios = div.querySelectorAll('input');
+            radios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    playSound();
+                    const val = e.target.value;
+                    const score = val === 'yes' ? 20 : (val === 'neutral' ? 0 : -20);
+                    currentAnswers[idx] = score;
+                    const allFilled = currentAnswers.every(a => a !== null);
+                    document.getElementById('submitQuizBtn').disabled = !allFilled;
+                });
+            });
+            container.appendChild(div);
+        });
+        document.getElementById('submitQuizBtn').disabled = true;
+    }
+
+    function calculatePercent() {
+        let total = 0;
+        for (let s of currentAnswers) if (s !== null) total += s;
+        if (total < 0) total = 0;
+        if (total > 100) total = 100;
+        return total;
+    }
+
+    function showResult() {
+        if (!selectedStudent) return;
+        const percent = calculatePercent();
+        document.getElementById('percentValue').innerText = `${percent}%`;
+        let msg = percent >= 70 ? `ВЫСОКАЯ СИМПАТИЯ К ${selectedStudent.name}` :
+                  percent >= 40 ? `ХОРОШАЯ СИМПАТИЯ` :
+                  percent >= 15 ? `НЕЙТРАЛЬНО` : `ВЫ ПРОСТО РАЗНЫЕ`;
+        document.getElementById('resultMessage').innerText = msg;
+        document.getElementById('resultAvatar').src = selectedStudent.photo;
+        addResult(selectedStudent, percent);
+        playSound();
+        document.getElementById('studentsScreen').classList.add('hide');
+        document.getElementById('quizScreen').classList.add('hide');
+        document.getElementById('resultScreen').classList.remove('hide');
+    }
+
+    function openQuiz() {
+        if (!selectedStudent) return;
+        document.getElementById('quizAvatar').src = selectedStudent.photo;
+        const nameEl = document.getElementById('quizStudentName');
+        nameEl.innerText = selectedStudent.name;
+        if (selectedStudent.style === 'rainbow') {
+            nameEl.style.background = "linear-gradient(90deg,#ff4d4d,#ffb84d,#ffff66,#66ff66,#66ffff,#4d4dff,#cc66ff)";
+            nameEl.style.backgroundSize = "400%";
+            nameEl.style.webkitBackgroundClip = "text";
+            nameEl.style.backgroundClip = "text";
+            nameEl.style.color = "transparent";
+            nameEl.style.animation = "rainbowMove 2s linear infinite";
+        } else {
+            nameEl.style.background = "none";
+            nameEl.style.color = "#fff";
+            nameEl.style.animation = "none";
+        }
+        currentAnswers = [null, null, null, null, null];
+        buildQuestionsUI();
+        document.getElementById('studentsScreen').classList.add('hide');
+        document.getElementById('quizScreen').classList.remove('hide');
+        document.getElementById('resultScreen').classList.add('hide');
+    }
+
+    function backToStudents(reset = false) {
+        if (reset) selectedStudent = null;
+        currentAnswers = [null, null, null, null, null];
+        renderStudentsGrid();
+        document.getElementById('startQuizBtn').disabled = (selectedStudent === null);
+        document.getElementById('studentsScreen').classList.remove('hide');
+        document.getElementById('quizScreen').classList.add('hide');
+        document.getElementById('resultScreen').classList.add('hide');
+    }
+
+    document.getElementById('startQuizBtn').onclick = openQuiz;
+    document.getElementById('submitQuizBtn').onclick = showResult;
+    document.getElementById('backToListBtn').onclick = () => backToStudents(false);
+    document.getElementById('resetToStudents').onclick = () => backToStudents(true);
+    document.getElementById('restartQuizBtn').onclick = () => { if (selectedStudent) openQuiz(); else backToStudents(true); };
+    document.getElementById('resetLeaderBtn').onclick = () => { if(confirm('Сбросить статистику?')){ leaderboard = []; saveLeaderboard(); playSound(); } };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+            playSound();
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(btn.dataset.tab).classList.add('active');
+            if (btn.dataset.tab === 'leader') renderLeaderboard();
+        };
+    });
+
+    renderStudentsGrid();
+    buildQuestionsUI();
+    loadLeaderboard();
+</script>
+</body>
+</html>
